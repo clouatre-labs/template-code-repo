@@ -61,7 +61,7 @@ EOF
 
 ## Post-Clone Checklist
 
-1. Private repo: add it to the `oci-arm-private` runner group (optionally copy `runner-watchdog.yml` with `label: oci-arm` from `template-repo`). Public repo: no runner setup needed.
+1. Private repo: add it to the `oci-arm-private` runner group (optionally add `runner-watchdog.yml` with `label: oci-arm` per `clouatre-labs/.github`). Public repo: no runner or workflow edits needed.
 2. Fill in `README.md`, `AGENTS.md`, and language rules in `.github/instructions/pr-review.md`.
 3. Create the repo ruleset above requiring `CI Result`.
 4. Add language build, test, and lint jobs to `.github/workflows/ci.yml` and include them in `ci-result`'s `needs`.
