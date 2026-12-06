@@ -3,10 +3,12 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
@@ -15,25 +17,37 @@ jobs:
     name: Lint Commits
     permissions:
       contents: read
-    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@5ad3d723a6dbdf1df4f91888eb5a39129ca84ff6 # reusable lint-commits
+    uses: clouatre-labs/.github/.github/workflows/lint-commits.yml@15a9683e16050322ed551d41bf1ca017d327ee99
     with:
       base-sha: ${{ github.event.pull_request.base.sha }}
       head-sha: ${{ github.event.pull_request.head.sha }}
-      label: ubuntu-26.04-arm # public repo: org self-hosted oci-arm pool does not serve public repos
+      label: ${{ github.event.repository.visibility == 'public' && 'ubuntu-26.04-arm' || 'oci-arm' }}
 
-  # Aggregate status check: add language-specific jobs (lint, test, build)
-  # to the needs array as the repo grows; the ruleset keeps requiring only
-  # this one check.
+  # Reusable secret scan, zizmor, REUSE, markdownlint, and runner-policy audit
+  # from clouatre-labs/.github (non-SARIF variant works on both public and private repos).
+  security-lint:
+    name: Security Result
+    permissions:
+      contents: read
+    uses: clouatre-labs/.github/.github/workflows/security-lint.yml@569a523f3463156f86be4898c0b436f43472ab76
+    with:
+      label: ${{ github.event.repository.visibility == 'public' && 'ubuntu-26.04-arm' || 'oci-arm' }}
+
+  # Single required aggregate check: add language jobs (build, test, lint) to
+  # `needs` as the codebase grows.
   ci-result:
     name: CI Result
-    runs-on: ubuntu-26.04-arm
-    needs: [lint-commits]
+    runs-on: ${{ github.event.repository.visibility == 'public' && 'ubuntu-26.04-arm' || 'oci-arm' }}
+    timeout-minutes: 2
+    needs: [lint-commits, security-lint]
     if: always()
     permissions: {}
     steps:
       - name: Verify all jobs passed or were skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: |
-          if [[ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" == "true" ]]; then
+          if [[ "$FAILED" == "true" ]]; then
             echo "::error::One or more CI jobs failed or were cancelled."
             exit 1
           fi
