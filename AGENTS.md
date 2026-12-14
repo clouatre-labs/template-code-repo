@@ -41,4 +41,4 @@
 ## Read before editing
 
 - `CONTRIBUTING.md`: commits, branches, PR flow.
-- `docs/REPO-STANDARDS.md`: runner policy, golden workflows, rulesets.
+- `docs/REPO-STANDARDS.md`: repo-specific artifacts and post-clone checklist; shared baseline in `clouatre-labs/.github`.
