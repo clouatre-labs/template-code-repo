@@ -1,6 +1,6 @@
 # {{REPO_NAME}}
 
-Code repository template for software and tooling projects under `clouatre-labs`: golden CI and security workflows, REUSE compliance, Renovate, aptu automation, and AI agent scaffolding. Works out of the box for both public (`ubuntu-26.04-arm`) and private (`oci-arm`) repositories.
+Code repository template for software and tooling projects under `clouatre-labs`: golden CI and security workflows, REUSE compliance, Renovate, and AI agent scaffolding. Works out of the box for both public (`ubuntu-26.04-arm`) and private (`oci-arm`) repositories.
 
 ## Quickstart
 
